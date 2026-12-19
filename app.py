@@ -194,7 +194,26 @@ GOOGLE_ENABLED = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET) or GOOGLE_DEMO_
 # instead of erroring.
 # ---------------------------------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = "gemini-2.5-flash"
+# gemini-2.5-flash is deprecated (Google reroutes it to gemini-3.5-flash-lite), so use the
+# current models. Override with the GEMINI_MODEL environment variable if Google changes them again.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODELS = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.6-flash"]))
+GEMINI_USER_MESSAGES = {
+    "key": "The AI service rejected this site's API key. The site owner needs to update GEMINI_API_KEY.",
+    "busy": "The AI service is busy or its free quota is used up. Please try again in a minute.",
+    "timeout": "The AI service took too long to answer. Please try again.",
+    "network": "Could not reach the AI service. Please try again in a moment.",
+    "other": "Something went wrong generating your application. Please try again in a moment.",
+}
+
+
+def _gemini_error_detail(response):
+    """Short, key-free description of a failed Gemini response, for the server logs."""
+    try:
+        detail = response.json()["error"]["message"]
+    except (ValueError, KeyError, TypeError):
+        detail = response.text
+    return str(detail).replace(GEMINI_API_KEY, "***")[:300]
 
 
 def generate_auto_apply_content(profile_summary, job_title, company, job_description):
@@ -229,22 +248,45 @@ A short bulleted list of how the candidate's skills/experience align with this j
 COVER LETTER
 A concise, professional cover letter (roughly 150-200 words) tailored to this job, written in the candidate's voice, ready to copy and send."""
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    try:
-        response = requests.post(
-            url,
-            headers={"x-goog-api-key": GEMINI_API_KEY},
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=30,
-        )
-        response.raise_for_status()
-        result = response.json()
-        text = result["candidates"][0]["content"]["parts"][0]["text"]
-        return text, None
-    except Exception as exc:
-        # Log the exception type only; messages can embed request URLs.
-        logger.error("Gemini request failed: %s", type(exc).__name__)
-        return None, "Something went wrong generating your application. Please try again in a moment."
+    problem = "other"
+    for model in GEMINI_FALLBACK_MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            response = requests.post(
+                url,
+                headers={"x-goog-api-key": GEMINI_API_KEY},
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=25,
+            )
+        except requests.exceptions.Timeout:
+            logger.error("Gemini %s timed out", model)
+            problem = "timeout"
+            continue
+        except requests.exceptions.RequestException as exc:
+            # Type only: exception messages can embed the request URL.
+            logger.error("Gemini %s request failed: %s", model, type(exc).__name__)
+            problem = "network"
+            continue
+
+        if response.status_code != 200:
+            detail = _gemini_error_detail(response)
+            logger.error("Gemini %s returned HTTP %s: %s", model, response.status_code, detail)
+            if response.status_code in (400, 401, 403) and "api key" in detail.lower():
+                return None, GEMINI_USER_MESSAGES["key"]  # every model would fail the same way
+            problem = "busy" if response.status_code in (429, 500, 503) else "other"
+            continue
+
+        try:
+            parts = response.json()["candidates"][0]["content"]["parts"]
+            text = "".join(part.get("text", "") for part in parts).strip()
+        except (ValueError, KeyError, IndexError, TypeError):
+            text = ""
+        if text:
+            return text, None
+        logger.error("Gemini %s returned no text (the answer may have been blocked)", model)
+        problem = "other"
+
+    return None, GEMINI_USER_MESSAGES[problem]
 
 
 oauth = None

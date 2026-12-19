@@ -7,7 +7,7 @@ services:
     runtime: python
     plan: free
     buildCommand: "pip install -r requirements.txt && python -m flask db upgrade"
-    startCommand: "gunicorn app:app --workers 2 --threads 4 --timeout 60 --access-logfile -"
+    startCommand: "gunicorn app:app --workers 2 --threads 4 --timeout 120 --access-logfile -"
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
@@ -45,6 +45,8 @@ services:
       - key: SMTP_FROM
         sync: false
       - key: GEMINI_API_KEY      # AI Auto Apply
+        sync: false
+      - key: GEMINI_MODEL        # optional; defaults to gemini-3.5-flash-lite
         sync: false
       - key: ADZUNA_APP_ID       # Smart Job Search
         sync: false
