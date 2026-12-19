@@ -5,7 +5,7 @@ const fillBtn = document.getElementById('fillBtn');
 const statusEl = document.getElementById('status');
 const pageUsernameInput = document.getElementById('pageUsername');
 const pagePasswordInput = document.getElementById('pagePassword');
-const DEFAULT_API_BASE_URL = 'https://smartapply-ukuh.onrender.com';
+const DEFAULT_API_BASE_URL = 'https://smartapply-6spr.onrender.com';
 
 function showStatus(message, isError) {
   statusEl.textContent = message;

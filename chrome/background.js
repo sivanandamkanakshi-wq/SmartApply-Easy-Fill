@@ -2,7 +2,7 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log('[SmartApply] Extension installed.');
 });
 
-const DEFAULT_API_BASE_URL = 'https://smartapply-ukuh.onrender.com';
+const DEFAULT_API_BASE_URL = 'https://smartapply-6spr.onrender.com';
 
 function getApiBaseUrl(value) {
   let url;
