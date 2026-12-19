@@ -112,10 +112,13 @@ fillBtn.addEventListener('click', async () => {
       return;
     }
     if (response && response.ok) {
+      const names = [...new Set(response.filledKeys || [])]
+        .map((k) => k.replace(/^perm_/, '').replace(/_/g, ' '))
+        .join(', ');
       showStatus(
         response.filledCount
-          ? `Filled ${response.filledCount} blank field(s). Nothing was submitted.`
-          : 'No blank supported fields were found. Nothing was submitted.',
+          ? `Filled ${response.filledCount} field(s): ${names}. Nothing was submitted.`
+          : 'No blank matching fields found. Check your SmartApply profile is filled in. Nothing was submitted.',
         false
       );
     } else {
