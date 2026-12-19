@@ -1,5 +1,6 @@
 import io
 import json
+import zipfile
 import hashlib
 import hmac
 import os
@@ -10,7 +11,7 @@ import sys
 import time
 import logging
 from email.message import EmailMessage
-from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, jsonify, redirect, render_template, request, send_file, session, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 from dotenv import load_dotenv
@@ -1221,7 +1222,31 @@ def extension_setup():
         conn.commit()
 
     conn.close()
-    return render_template("extension_setup.html", token=token)
+    return render_template(
+        "extension_setup.html", token=token, site_url=request.host_url.rstrip("/")
+    )
+
+
+@app.route("/extension/download")
+def extension_download():
+    """Serves the browser extension as a zip with manifest.json at the top level,
+    so users can extract it and choose that folder in 'Load unpacked'."""
+    folder = os.path.join(BASE_DIR, "chrome")
+    if not os.path.isdir(folder):
+        abort(404)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in sorted(os.listdir(folder)):
+            path = os.path.join(folder, name)
+            if os.path.isfile(path) and not name.startswith("."):
+                archive.write(path, name)
+    buffer.seek(0)
+    return send_file(
+        buffer,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name="smartapply-extension.zip",
+    )
 
 
 @app.route("/security")

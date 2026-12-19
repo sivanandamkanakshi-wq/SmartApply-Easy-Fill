@@ -168,3 +168,54 @@ def test_uploads_are_stored_in_database_not_disk(client):
     assert other.get(url).status_code == 404
     client.post("/resume-manager", data={"csrf_token": _csrf(client, "/resume-manager"), "remove_resume": "1"})
     assert client.get(url).status_code == 404                # removing deletes it from the database
+
+
+class _FakeResponse:
+    def __init__(self, status, payload):
+        self.status_code, self._payload, self.text = status, payload, str(payload)
+
+    def json(self):
+        return self._payload
+
+
+def test_gemini_falls_back_to_next_model_and_never_logs_the_key(monkeypatch, caplog):
+    monkeypatch.setattr(smartapply_app, "GEMINI_API_KEY", "SECRETKEY999")
+    monkeypatch.setattr(smartapply_app, "GEMINI_FALLBACK_MODELS", ["old-model", "new-model"])
+    calls = []
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append(url)
+        if "old-model" in url:
+            return _FakeResponse(404, {"error": {"message": "model not found SECRETKEY999"}})
+        return _FakeResponse(200, {"candidates": [{"content": {"parts": [{"text": "MATCH ok"}]}}]})
+
+    monkeypatch.setattr(smartapply_app.requests, "post", fake_post)
+    with caplog.at_level("ERROR"):
+        text, error = smartapply_app.generate_auto_apply_content({}, "Dev", "Acme", "desc")
+    assert (text, error) == ("MATCH ok", None) and len(calls) == 2
+    assert "SECRETKEY999" not in caplog.text and "HTTP 404" in caplog.text
+
+
+def test_gemini_bad_key_gives_clear_message_without_trying_other_models(monkeypatch):
+    monkeypatch.setattr(smartapply_app, "GEMINI_API_KEY", "bad")
+    monkeypatch.setattr(smartapply_app, "GEMINI_FALLBACK_MODELS", ["a", "b"])
+    calls = []
+
+    def fake_post(url, **kwargs):
+        calls.append(url)
+        return _FakeResponse(400, {"error": {"message": "API key not valid. Please pass a valid API key."}})
+
+    monkeypatch.setattr(smartapply_app.requests, "post", fake_post)
+    text, error = smartapply_app.generate_auto_apply_content({}, "Dev", "Acme", "desc")
+    assert text is None and "GEMINI_API_KEY" in error and len(calls) == 1
+
+
+def test_extension_download_and_setup_page(client):
+    import zipfile
+    r = client.get("/extension/download")
+    assert r.status_code == 200 and r.mimetype == "application/zip"
+    names = zipfile.ZipFile(io.BytesIO(r.data)).namelist()
+    assert "manifest.json" in names and "content.js" in names      # files at the top level
+    _register_and_login(client)
+    page = client.get("/extension").get_data(as_text=True)
+    assert "Download extension" in page and "ukuh" not in page

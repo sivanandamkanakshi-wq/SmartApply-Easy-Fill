@@ -3,7 +3,16 @@
 Apply to jobs faster: build one profile, search live jobs, get an AI-tailored cover letter in one click,
 auto-fill application forms with the Chrome extension, and track every application.
 
-**Stack:** Flask, PostgreSQL (Neon) / SQLite locally, Gemini API, Adzuna API, Chrome extension (MV3).
+**Live demo:** https://smartapply-6spr.onrender.com (free tier - the first load may take about a minute to wake up)
+
+**Stack:** Flask, PostgreSQL (Neon) / SQLite locally, Gemini API, Adzuna API, Chrome extension (Manifest V3), deployed on Render.
+
+## Highlights
+- Email/OTP and Google sign-in, with passwords hashed and Aadhaar/PAN values encrypted at rest.
+- Live job search (Adzuna) with one-click **AI Apply** (Gemini cover letter and profile match) and one-click tracking.
+- Chrome extension that fills job-application forms from your profile (React-compatible, never overwrites typed text, never submits).
+- Resume manager with an ATS score; uploads are private to their owner and stored in PostgreSQL.
+- Automated tests (pytest + Node) and a Render Blueprint for one-click deployment.
 
 ## The fast apply flow
 1. **Smart Job Search** (`/jobs`) - each result has three buttons:
@@ -45,10 +54,13 @@ Locally the app uses SQLite automatically. Set `DATABASE_URL` to use PostgreSQL.
 - Uploaded files are only served to their owner (logged in); anyone else gets a 404.
 
 ## Chrome extension
-1. `chrome://extensions` -> enable Developer mode -> **Load unpacked** -> choose the `chrome/` folder.
-2. Open `<your site>/extension`, copy the token, paste it in the extension popup with your site URL.
-3. The extension only talks to the URL in `DEFAULT_API_BASE_URL` (in `chrome/background.js` and `chrome/popup.js`)
-   plus localhost. **If your Render URL changes, update it in both files and in `host_permissions` of `manifest.json`.**
+1. Log in and open `<your site>/extension`, click **Download extension**, and extract the zip
+   (or, for development, use the `chrome/` folder directly).
+2. `chrome://extensions` (or `edge://extensions`) -> enable Developer mode -> **Load unpacked** -> choose the folder that contains `manifest.json`.
+3. Copy the token from the `/extension` page and paste it in the extension popup with your site URL.
+4. Open a job form and click **Auto Fill This Page**. It fills only blank fields, shows which ones it filled, and never submits.
+5. The extension only talks to the URL in `DEFAULT_API_BASE_URL` (in `chrome/background.js` and `chrome/popup.js`)
+   plus localhost. **If your Render URL changes, update it in those two files, in `popup.html` and in `host_permissions` of `manifest.json`.**
 
 ## Security notes
 - Never commit `.env`. If it was ever shared or zipped, rotate its keys (Gemini, Adzuna, SMTP app password, Google secret).

@@ -49,6 +49,9 @@
   .btn-regen{margin-top:14px;display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;color:#b3231f;padding:10px 16px;border-radius:var(--radius-pill);border:1.5px solid rgba(229,72,77,.3);background:#fff;}
   .btn-regen:hover{background:rgba(229,72,77,.06);}
 
+  .btn-download{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:700;color:#fff;padding:13px 22px;border-radius:var(--radius-pill);background:var(--gradient-brand);margin:4px 0 8px;}
+  .btn-download:hover{opacity:.92;}
+  .hint{font-size:.82rem;color:var(--muted, #6b7280);margin-top:6px;}
   .steps{list-style:none;counter-reset:step;}
   .steps li{counter-increment:step;position:relative;padding:14px 0 14px 42px;border-bottom:1px dashed var(--border);font-size:.9rem;}
   .steps li:last-child{border-bottom:none;}
@@ -88,7 +91,7 @@
 
   <section class="s-card">
     <h2>Your Personal API Token</h2>
-    <p class="desc">Your website URL and API token are different values. In the popup, use <code>https://smartapply-ukuh.onrender.com</code> as the website URL, then paste only the token below into the Connection token field. Keep the token private — anyone with it can read your profile.</p>
+    <p class="desc">Your website URL and API token are different values. In the popup, use <code>{{ site_url }}</code> as the website URL, then paste only the token below into the Connection token field. Keep the token private — anyone with it can read your profile.</p>
     <div class="token-row">
       <div class="token-box" id="tokenBox">{{ token }}</div>
       <button type="button" class="btn-copy" id="copyTokenBtn">
@@ -103,14 +106,16 @@
   </section>
 
   <section class="s-card">
-    <h2>Setup Instructions</h2>
+    <h2>Install the extension</h2>
+    <a class="btn-download" href="{{ url_for('extension_download') }}">&#11015; Download extension (.zip)</a>
+    <p class="hint">Works in Google Chrome and Microsoft Edge. Keep the extracted folder; Chrome needs it to stay in place.</p>
     <ol class="steps">
-      <li>Extract the SmartApply extension ZIP you received into a permanent folder.</li>
-      <li>Open Chrome and go to <code>chrome://extensions</code></li>
-      <li>Turn on <b>Developer mode</b> (top-right toggle)</li>
-      <li>Click <b>Load unpacked</b> and select the unzipped extension folder</li>
-      <li>Click the SmartApply icon. Keep <code>https://smartapply-ukuh.onrender.com</code> in the website URL field, paste only the token above into Connection token, then click <b>Save connection</b>.</li>
-      <li>Open a job application form, click the SmartApply icon, choose <b>Auto Fill This Page</b>, and review every filled field. SmartApply fills blank fields only and never submits the form.</li>
+      <li>Click <b>Download extension</b> above, then right-click the downloaded zip and choose <b>Extract All</b>.</li>
+      <li>Open <code>chrome://extensions</code> in Chrome (or <code>edge://extensions</code> in Edge).</li>
+      <li>Turn on <b>Developer mode</b> (toggle at the top right).</li>
+      <li>Click <b>Load unpacked</b> and select the extracted folder that directly contains <code>manifest.json</code>.</li>
+      <li>Click the SmartApply icon. Keep <code>{{ site_url }}</code> in the website URL field, paste only the token above into Connection token, then click <b>Save connection</b>.</li>
+      <li>Open a job application form, click the SmartApply icon, and choose <b>Auto Fill This Page</b>. Review every filled field: SmartApply fills blank fields only and never submits the form.</li>
     </ol>
   </section>
 </div>
