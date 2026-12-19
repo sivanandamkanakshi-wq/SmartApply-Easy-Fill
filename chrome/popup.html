@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>SmartApply Auto Fill</title>
+<style>
+  body{width:300px;max-height:580px;overflow-y:auto;font-family:Arial,sans-serif;padding:16px;margin:0;background:#F6F8FF;color:#111827;}
+  h1{font-size:15px;margin:0 0 12px;color:#4F46E5;}
+  label{font-size:12px;font-weight:600;display:block;margin-bottom:6px;}
+  input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;margin-bottom:10px;}
+  button{width:100%;padding:10px;border:none;border-radius:8px;background:#6C63FF;color:#fff;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:8px;}
+  button:hover{background:#4F46E5;}
+  button.secondary{background:#fff;color:#6C63FF;border:1px solid #6C63FF;}
+  .hint{font-size:11px;line-height:1.45;color:#6B7280;margin:-5px 0 10px;}
+  details{margin:8px 0 12px;padding:10px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;}
+  summary{font-size:12px;font-weight:600;color:#374151;cursor:pointer;}
+  details .hint{margin:8px 0;}
+  #status{font-size:12px;margin-top:8px;min-height:16px;}
+  #status.ok{color:#16A34A;}
+  #status.err{color:#E5484D;}
+</style>
+</head>
+<body>
+  <h1>⚡ SmartApply Auto Fill</h1>
+
+  <label for="apiBaseUrl">SmartApply website URL</label>
+  <input type="url" id="apiBaseUrl" value="https://smartapply-ukuh.onrender.com" autocomplete="url" />
+  <p class="hint">Use the website URL above here. Your connection token goes in the next field.</p>
+
+  <label for="apiToken">Connection token</label>
+  <input type="password" id="apiToken" placeholder="Paste token from /extension page" autocomplete="off" />
+
+  <button id="saveBtn">Save connection</button>
+
+  <details>
+    <summary>Optional one-time login fields</summary>
+    <p class="hint">Only used when you click Auto Fill. These values are not saved by SmartApply.</p>
+    <label for="pageUsername">Username</label>
+    <input type="text" id="pageUsername" autocomplete="off" />
+    <label for="pagePassword">Password</label>
+    <input type="password" id="pagePassword" autocomplete="off" />
+  </details>
+
+  <button id="fillBtn" class="secondary">Auto Fill This Page</button>
+
+  <div id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Render Blueprint for SmartApply.
+# The database is Neon (external PostgreSQL), so there is no `databases:` block.
+# Secrets marked `sync: false` are entered once in the Render dashboard.
+services:
+  - type: web
+    name: smartapply
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python -m flask db upgrade"
+    startCommand: "gunicorn app:app --workers 2 --threads 4 --timeout 60 --access-logfile -"
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: ENCRYPTION_SECRET
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: false
+      - key: SESSION_COOKIE_SECURE
+        value: true
+      - key: ALLOW_LOCAL_DB_RESET
+        value: false
+      - key: OTP_DEMO_MODE
+        value: false
+      - key: GOOGLE_DEMO_MODE
+        value: false
+      - key: SMS_PROVIDER
+        value: email
+      - key: ADZUNA_COUNTRY
+        value: in
+      # --- Required: paste in the Render dashboard ---
+      - key: DATABASE_URL        # Neon connection string (must end with ?sslmode=require)
+        sync: false
+      # --- Needed for the features that use them ---
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: GEMINI_API_KEY      # AI Auto Apply
+        sync: false
+      - key: ADZUNA_APP_ID       # Smart Job Search
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID    # optional: Google login
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI # https://<your-service>.onrender.com/auth/google/callback
+        sync: false

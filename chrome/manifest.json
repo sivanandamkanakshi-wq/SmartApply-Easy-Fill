@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "SmartApply Auto Fill",
+  "version": "1.0.0",
+  "description": "Auto-fills job application forms using your SmartApply One-Time Profile.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://smartapply-ukuh.onrender.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SmartApply Auto Fill"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+*.db
+instance/
+uploads/
+static/uploads/
+# Keep only the small production demo video in git (the raw demo.mp4 is ~97 MB).
+static/video/*
+!static/video/demo-production.mp4
+node_modules/
+.pytest_cache/
+.vscode/
+*.log
+*.sqlite
+*.sqlite3
+*.lnk
